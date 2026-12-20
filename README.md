@@ -48,12 +48,12 @@
 ## 📝 最近在写
 
 <!-- BLOG-POST-LIST:START -->
+- [Mooncake 直传与 UCM 共享存储：PD 传输的命中率拐点](https://keriko-blog.pages.dev/posts/040-pd-bandwidth-hit-rate) · 2026-12-19
 - [Argus 的认证演进：从抠 Cookie 到 PAT](https://keriko-blog.pages.dev/posts/039-argus-auth-pat) · 2026-12-02
 - [vLLM 推理指标怎么看：从 Grafana 面板到 Prometheus 手写 PromQL](https://keriko-blog.pages.dev/posts/038-vllm-prometheus-metrics) · 2026-11-28
 - [UCM PD Router 设计五易其稿：协调器如何被一笔笔删没](https://keriko-blog.pages.dev/posts/037-ucm-pd-router-evolution) · 2026-11-14
 - [切分方式决定部署形态：并行通信账与 PD 分离的 KV 传输](https://keriko-blog.pages.dev/posts/036-parallelism-and-pd) · 2026-11-14
 - [推理引擎里的五层容器：request、step、chunk、block、layer](https://keriko-blog.pages.dev/posts/035-llm-inference-anatomy) · 2026-11-14
-- [Argus v2：把 deploy 和 clean 赶出平台](https://keriko-blog.pages.dev/posts/034-argus-v2-design-evolution) · 2026-11-11
 <!-- BLOG-POST-LIST:END -->
 
 <sub>由 GitHub Actions 每天从 [RSS](https://keriko-blog.pages.dev/rss.xml) 自动同步 · [全部文章 →](https://keriko-blog.pages.dev/posts)</sub>
