@@ -18,9 +18,9 @@
 
 ## 🧭 关于我
 
-- 🔭 在做 LLM 推理基础设施，主要折腾 **KV Cache 的持久化、卸载与跨请求复用**
+- 🔭 LLM 基础设施工程师，手上两个主力项目：把 LLM 服务评测编排成流水线的 **Argus**，把镜像与模型制品在内网摆渡好的 **MirrorX**
 - 🧪 喜欢把「感觉快了」变成可度量的数字：TTFT、TPOT、缓存命中率、吞吐
-- 🧰 把工作里的重复劳动做成工具：镜像分发、MCP 网关、性能基准
+- 🧰 把工作里的重复劳动做成工具：评测编排、制品摆渡、压测基准、MCP 网关
 - ✍️ 在 [「行星观察笔记」](https://keriko-blog.pages.dev) 记录技术复盘、开源旅程，和偶尔的发呆
 - 🌱 相信开源是「问题 → 方案 → 共享」的循环，而不是攒 star
 
@@ -28,22 +28,54 @@
 
 ## 🎯 最近在忙
 
-- **UCM** — KV Cache 持久化与复用系统的架构演进：接口设计、Pipeline 存储、锁优化、多 rank 加载
-- **MCP 工具链** — 让模型少读一点上下文，多干一点正事（[API2MCP](https://github.com/Potterluo/API2MCP) / [MCPS2ONE](https://github.com/Potterluo/MCPS2ONE)）
-- **基准测试** — 把推理性能评测做成可复现的自动化流程（[ClawPerf](https://github.com/Potterluo/ClawPerf) / [PrefixBench 数据集](https://modelscope.cn/datasets/keriko/PrefixBench)）
+- **Argus** — LLM 服务评测编排平台：Task 编排、Runner 契约、K8s 执行、Agent 接口（REST / CLI / MCP）一路做到 Helm 生产部署
+- **MirrorX** — 从「同步镜像」长成「统一制品摆渡」：定时与仓库级同步之外，加了模型制品库和离线镜像包
+- **评测工具链** — 让推理栈在没有 GPU 的环境里也能被压测和回归（[ClawPerf](https://github.com/ucm-system/ClawPerf) / [GPT-Zero](https://github.com/Potterluo/GPT-Zero)）
+- **KV Cache** — UCM 的持久化与复用：接口设计、Pipeline 存储、锁优化、多 rank 加载、PD 传输
 
-## 🚀 精选项目
+## 🚀 主力项目
+
+### [Argus](https://github.com/ucm-system/Argus) · LLM 服务评测编排平台
+
+[![CI](https://github.com/ucm-system/Argus/actions/workflows/ci.yml/badge.svg)](https://github.com/ucm-system/Argus/actions/workflows/ci.yml)
+[![文档](https://img.shields.io/badge/docs-GitHub_Pages-397C82?style=flat-square)](https://ucm-system.github.io/Argus/)
+[![★](https://img.shields.io/github/stars/ucm-system/Argus?style=flat-square&color=397C82&label=%E2%98%85)](https://github.com/ucm-system/Argus/stargazers)
+`Go`
+
+把「部署或接入服务 → 严格串行的 Runner 管道 → 报告、日志与产物归档」串成一条可追溯流水线。测试算法归 Runner，资源调度归 Kubernetes，平台只编排和记录事实。
+
+- **Task 编排** — deploy 与 service 二选一，Runner 严格串行，支持预检、取消、整 Task 重试和清理重放
+- **Runner Registry** — 周期扫描 `runner.yaml`，版本内容钉死，输入支持 JSONL / YAML / text
+- **Agent 接口** — REST + SSE、`argus` CLI、17 个 MCP 工具，PAT 机器凭据加统一 RBAC
+- **交付** — Helm 是受支持的生产部署形态，kustomize 清单用于本地 kind 调试
+- **SWE-bench** — Verified 500 题已接进同一条流水线，踩过的坑写在 [复盘](https://keriko-blog.pages.dev/posts/041-argus-swe-bench-integration) 里
+
+### [MirrorX](https://github.com/ucm-system/mirrorx) · 统一制品摆渡平台
+
+[![CI](https://github.com/ucm-system/mirrorx/actions/workflows/ci.yml/badge.svg)](https://github.com/ucm-system/mirrorx/actions/workflows/ci.yml)
+[![Release image](https://github.com/ucm-system/mirrorx/actions/workflows/release.yml/badge.svg)](https://github.com/ucm-system/mirrorx/actions/workflows/release.yml)
+[![GHCR](https://img.shields.io/badge/ghcr.io-ucm--system%2Fmirrorx-397C82?style=flat-square)](https://github.com/ucm-system/mirrorx/pkgs/container/mirrorx)
+`Python` + `TypeScript`
+
+基于 skopeo 把制品在任意 Registry 之间摆渡：单次同步、cron 定时同步、仓库级批量同步（与目标侧增量对比）。慢链接上靠断点续传、推送前预检和进程组级取消兜住。
+
+- **模型制品库** — Hugging Face 与 ModelScope 双平台发现、下载、异步完整性校验
+- **离线镜像包** — 探测架构后导出 tar + OCI layout + sidecar，只导出、不回推
+- **可观测** — 3 并发任务队列、SSE 实时日志、执行历史、失败 Webhook
+- **部署** — 单容器 All-in-one，发布 linux/amd64 + linux/arm64 双架构镜像
+
+## 🧩 更多项目
 
 | 项目 | 它解决什么问题 | 语言 |
 | :--- | :--- | :--- |
-| [**ClawPerf**](https://github.com/Potterluo/ClawPerf) | 面向 Agent 场景的 LLM 服务基准测试：多用户、长对话、长上下文压测 | `Python` ![★](https://img.shields.io/github/stars/Potterluo/ClawPerf?style=flat-square&color=397C82&label=%E2%98%85) |
+| [**GPT-Zero**](https://github.com/Potterluo/GPT-Zero) | 纯离线 mock 推理服务：OpenAI Chat / Responses / Anthropic Messages 三协议，带精确 token 计数、TTFT/TPOT、prefix cache 和 vLLM 风格 `/metrics` | `Python` ![★](https://img.shields.io/github/stars/Potterluo/GPT-Zero?style=flat-square&color=397C82&label=%E2%98%85) |
+| [**ClawPerf**](https://github.com/ucm-system/ClawPerf) | 面向 Agent 场景的 LLM 服务压测：scenario / hitrate / slo / agent / trace / record / replay 七种模式 | `Python` ![★](https://img.shields.io/github/stars/ucm-system/ClawPerf?style=flat-square&color=397C82&label=%E2%98%85) |
 | [**KVCache-calculator-Skill**](https://github.com/Potterluo/KVCache-calculator-Skill) | KV Cache 显存计算，支持 MLA / GQA / Hybrid，部署前先算清账 | `Python` ![★](https://img.shields.io/github/stars/Potterluo/KVCache-calculator-Skill?style=flat-square&color=397C82&label=%E2%98%85) |
+| [**docker-pull-tar**](https://github.com/Potterluo/docker-pull-tar) | 不装 Docker / Python 也能拉镜像，离线内网部署友好 | `Go` ![★](https://img.shields.io/github/stars/Potterluo/docker-pull-tar?style=flat-square&color=397C82&label=%E2%98%85) |
 | [**API2MCP**](https://github.com/Potterluo/API2MCP) | 把任意 REST API 封装成标准 MCP 服务，统一 SSE 接入 | `JavaScript` ![★](https://img.shields.io/github/stars/Potterluo/API2MCP?style=flat-square&color=397C82&label=%E2%98%85) |
 | [**MCPS2ONE**](https://github.com/Potterluo/MCPS2ONE) | 用小模型自动挑选 MCP 工具，给主模型省下约 90% 的 token | `Python` ![★](https://img.shields.io/github/stars/Potterluo/MCPS2ONE?style=flat-square&color=397C82&label=%E2%98%85) |
-| [**docker-pull-tar**](https://github.com/Potterluo/docker-pull-tar) | 不装 Docker / Python 也能拉镜像，离线内网部署友好 | `Go` ![★](https://img.shields.io/github/stars/Potterluo/docker-pull-tar?style=flat-square&color=397C82&label=%E2%98%85) |
-| [**MirrorX**](https://github.com/Potterluo/MirrorX) | 容器镜像同步管理：skopeo + cron + webhook + Web UI | `Python` ![★](https://img.shields.io/github/stars/Potterluo/MirrorX?style=flat-square&color=397C82&label=%E2%98%85) |
 
-<sub>其他方向：[Dream-Interviewer](https://github.com/Potterluo/Dream-Interviewer)（AI 模拟面试，17★） · [xpu-monitor](https://github.com/Potterluo/xpu-monitor)（NPU / GPU 监控，7★） · [PocketLLM](https://github.com/Potterluo/PocketLLM)（跑在 ESP32 上的小模型） · [GPT-Zero](https://github.com/Potterluo/GPT-Zero)（OpenAI 兼容的 mock LLM 服务）</sub>
+<sub>其他方向：[Dream-Interviewer](https://github.com/Potterluo/Dream-Interviewer)（AI 模拟面试，17★） · [xpu-monitor](https://github.com/Potterluo/xpu-monitor)（NPU / GPU 监控，7★） · [PocketLLM](https://github.com/Potterluo/PocketLLM)（端到端构建跑在 ESP32 上的超小模型） · [PrefixBench 数据集](https://modelscope.cn/datasets/keriko/PrefixBench)（长序列前缀复用评测）</sub>
 
 ## 📝 最近在写
 
@@ -60,6 +92,7 @@
 
 ## 🧵 专题笔记
 
+- **Argus 系列（3 篇）** — [v2 设计演进](https://keriko-blog.pages.dev/posts/034-argus-v2-design-evolution) · [认证从 Cookie 到 PAT](https://keriko-blog.pages.dev/posts/039-argus-auth-pat) · [接入 SWE-bench](https://keriko-blog.pages.dev/posts/041-argus-swe-bench-integration)
 - **UCM 深度系列（8 篇）** — [接口设计](https://keriko-blog.pages.dev/posts/018-ucm-v2-interface-design) · [Pipeline 存储](https://keriko-blog.pages.dev/posts/019-ucm-pipeline-store) · [并发锁优化](https://keriko-blog.pages.dev/posts/020-ucm-cache-concurrency) · [多 rank 加载](https://keriko-blog.pages.dev/posts/021-ucm-multi-rank-load) · [演进史](https://keriko-blog.pages.dev/posts/022-ucm-evolution) · [竞品对比](https://keriko-blog.pages.dev/posts/023-kvcache-competitive-analysis) · [性能路线](https://keriko-blog.pages.dev/posts/024-ucm-performance-first) · [与 LMCache 对照](https://keriko-blog.pages.dev/posts/025-lmcache-compatibility)
 - **LLM 推理与性能** — [Nano-vLLM 源码](https://keriko-blog.pages.dev/posts/010-nanovllm) · [注意力机制](https://keriko-blog.pages.dev/posts/llm-attention-mechanism) · [pytest 性能基准](https://keriko-blog.pages.dev/posts/004-llm-perf-testing) · [PrefixBench](https://keriko-blog.pages.dev/posts/006-prefix-bench)
 - **工程复盘** — [K8s 控制平面瘫痪](https://keriko-blog.pages.dev/posts/k8s-control-plane-outage) · [EVA 验证架构](https://keriko-blog.pages.dev/posts/eva-engineering-validation-architecture) · [Jenkins 异步流水线](https://keriko-blog.pages.dev/posts/017-jenkins-async-pipeline)
